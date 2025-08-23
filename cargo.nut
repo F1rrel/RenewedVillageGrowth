@@ -220,12 +220,19 @@ function GetEconomyCargoList(economy, cargo_list) {
                 "MAIZ","MNO2","NUTS","OIL_","PETR","PHOS","RUBR","SAND","GRVL"];
     /* FIRS version 5.0 */
     case(Economies.FIRS5__STEELTOWN):
-        return ["ACID","GRVL","ALUM","CBLK","CSTI","CMNT","FOOD","CHLO","SOAP","COAL",
-                "CTAR","COKE","CCPR","POWR","ENSP","FMSP","FEAL","FOCA","GLAS","GOOD",
-                "HWAR","IORE","LIME","LYE_","MAIL","N7__","O2__","COAT","PASS","IRON",
-                "POTA","PPWK","PUMP","QLME","RBAR","RUBR","SALT","SAND","SCMT","SEAL",
-                "SLAG","SASH","STBL","STIG","STBR","STPP","STSE","STSH","STSL","STTB",
-                "STWR","SULP","TYCO","TYRE","VEHI","VBOD","VENG","VPTS","WELD","ZINC"];
+        local list = ["ACID","GRVL","ALUM","CBLK","CSTI","CMNT","FOOD","CHLO","SOAP","COAL",
+                      "CTAR","COKE","CCPR","POWR","ENSP","FMSP","FEAL","FOCA","GLAS","GOOD",
+                      "HWAR","IORE","LIME","LYE_","MAIL","N7__","O2__","COAT","PASS","IRON",
+                      "POTA","PPWK","PUMP","QLME","RBAR","RUBR","SALT","SAND","SCMT","SEAL",
+                      "SLAG","SASH","STBL","STIG","STBR","STPP","STSE","STSH","STSL","STTB",
+                      "STWR","SULP","TYCO","TYRE","VEHI","VBOD","VENG","VPTS","WELD","ZINC"];
+        if (60 < cargo_list.len() && cargo_list[60] == "STSW")
+            list.append("STSW"); // FIRS-5.0.0-beta5
+        if (61 < cargo_list.len() && cargo_list[61] == "PLNT")
+            list.append("PLNT"); // FIRS-5.0.0-beta5
+        if (46 < cargo_list.len() && cargo_list[46] == "STPL")
+            list[46] = "STPL"; // Replace STSE with STPL, FIRS-5.0.0-beta5
+        return list;
     case(Economies.FIRS5__TEMPERATE_BASIC): // Temperate Basic
         return ["BEER","RFPR","COAL","ENSP","FMSP","FISH","FRUT","GOOD","IORE","FOOD",
                 "KAOL","LVST","MAIL","MILK","PASS","SAND","SCMT","STEL"];
