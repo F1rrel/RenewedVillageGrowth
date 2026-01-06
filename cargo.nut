@@ -54,7 +54,7 @@ enum Economies
     FIRS5__TEMPERATE_BASIC, // 5.0.0
     FIRS5__ARCTIC_BASIC, // 5.0.0
     FIRS5__TROPIC_BASIC, // 5.0.0
-    FIRS5__STEELTOWN, // 5.0.0
+    FIRS5__STEELTOWN, // 5.1.1
     FIRS5__IN_A_HOT_COUNTRY, // 5.0.0
     XIS__THE_LOT, // 0.6
     AXIS__STEELTOWN, // 2.2.0
@@ -218,14 +218,15 @@ function GetEconomyCargoList(economy, cargo_list) {
         return ["PASS","BEER","MAIL","BDMT","CASS","GOOD","RFPR","CLAY","JAVA","COPR",
                 "CORE","FOOD","DIAM","EOIL","ENSP","FMSP","FRUT","LVST","WOOD","WDPR",
                 "MAIZ","MNO2","NUTS","OIL_","PETR","PHOS","RUBR","SAND","GRVL"];
-    /* FIRS version 5.0 */
+    /* FIRS version 5.1 */
     case(Economies.FIRS5__STEELTOWN):
         return ["ACID","GRVL","ALUM","CBLK","CSTI","CMNT","FOOD","CHLO","SOAP","COAL",
                 "CTAR","COKE","CCPR","POWR","ENSP","FMSP","FEAL","FOCA","GLAS","GOOD",
                 "HWAR","IORE","LIME","LYE_","MAIL","N7__","O2__","COAT","PASS","IRON",
-                "POTA","PPWK","PUMP","QLME","RBAR","RUBR","SALT","SAND","SCMT","SEAL",
-                "SLAG","SASH","STBL","STIG","STBR","STPP","STSE","STSH","STSL","STTB",
-                "STWR","SULP","TYCO","TYRE","VEHI","VBOD","VENG","VPTS","WELD","ZINC"];
+                "POTA","PPWK","PLNT","PUMP","QLME","RBAR","RUBR","SALT","SAND","SCMT",
+                "SEAL","SLAG","SASH","STBL","STIG","STBR","STPP","STPL","STSH","STSL",
+                "STTB","STWR","STSW","SULP","TYCO","TYRE","VEHI","VBOD","VENG","VPTS",
+                "WELD","ZINC"];
     case(Economies.FIRS5__TEMPERATE_BASIC): // Temperate Basic
         return ["BEER","RFPR","COAL","ENSP","FMSP","FISH","FRUT","GOOD","IORE","FOOD",
                 "KAOL","LVST","MAIL","MILK","PASS","SAND","SCMT","STEL"];
@@ -855,14 +856,14 @@ function DefineCargosBySettings(economy)
         case(Economies.FIRS5__STEELTOWN): // FIRS 5.0: Steeltown
             ::CargoLimiter <- [24,28];
             ::CargoCat <- [[24,28],
-                       [1,6,9,10,11,21,22,25,26,30,36,37,38,40,41],
-                       [0,2,8,13,16,27,35,59],
-                       [14,17,32,34,39,44,45,47,49,50,52,53,58],
-                       [5,12,19,20,31,46,54,55,56,57]];
+                       [1,6,9,10,11,21,22,25,26,30,37,38,39,41,42],
+                       [0,2,8,13,16,27,36,61],
+                       [14,17,32,33,35,40,45,46,48,50,51,52,54,55,60],
+                       [5,12,19,20,31,47,56,57,58,59]];
             ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.IMPORTED_GOODS,
                        CatLabels.MANUFACTORING_COMPS,CatLabels.FINAL_AND_VEHICLES];
 
-            local cat_6 = [3,4,7,15,18,23,29,33,42,43,48,51];
+            local cat_6 = [3,4,7,15,18,23,29,34,43,44,49,53];
             if (::SettingsTable.cargo_6_category) {
                 ::CargoCat.insert(3, cat_6);
                 ::CargoCatList.insert(3, CatLabels.REFINED_MATS);
