@@ -19,6 +19,7 @@ enum CatLabels
     FINAL_AND_VEHICLES = 16
 }
 
+// Order matches Economy setting dropdown: Base, FIRS5, Main stream, FIRS4, FIRS3, FIRS2, FIRS1, Minor sets
 enum Economies
 {
     NONE,
@@ -26,48 +27,67 @@ enum Economies
     BASESET__ARCTIC,
     BASESET__TROPICAL,
     BASESET__TOYLAND,
-    FIRS1__FIRS_ECONOMY, // 1.4
-    FIRS1__TEMPERATE_BASIC, // 1.4
-    FIRS1__ARCTIC_BASIC, // 1.4
-    FIRS1__TROPIC_BASIC, // 1.4
-    FIRS1__HEARTH_OF_DARKNESS, // 1.4
-    ECS, // 1.2
-    FIRS2__TEMPERATE_BASIC, // 2.1.5
-    FIRS2__ARCTIC_BASIC, // 2.1.5
-    FIRS2__TROPIC_BASIC, // 2.1.5
-    FIRS2__IN_A_HOT_COUNTRY, // 2.1.5
-    FIRS2__EXTREME, // 2.1.5
-    YETI, // 0.1.6
-    FIRS3__TEMPERATE_BASIC, // 3.0.12
-    FIRS3__ARCTIC_BASIC, // 3.0.12
-    FIRS3__TROPIC_BASIC, // 3.0.12
-    FIRS3__STEELTOWN, // 3.0.12
-    FIRS3__IN_A_HOT_COUNTRY, // 3.0.12 and 4.0.0 - 4.1.x
-    FIRS3__EXTREME, // 3.0.12
-    NAIS__NORTH_AMERICA, // 1.0.6
-    ITI, // 1.6
-    FIRS4__TEMPERATE_BASIC, // 4.3.0
-    FIRS4__ARCTIC_BASIC, // 4.3.0
-    FIRS4__TROPIC_BASIC, // 4.3.0
-    FIRS4__STEELTOWN, // 4.3.0
-    FIRS4__IN_A_HOT_COUNTRY, // 4.3.0
     FIRS5__TEMPERATE_BASIC, // 5.0.0
-    FIRS5__ARCTIC_BASIC, // 5.0.0
-    FIRS5__TROPIC_BASIC, // 5.0.0
-    FIRS5__STEELTOWN, // 5.0.0
-    FIRS5__IN_A_HOT_COUNTRY, // 5.0.0
+    FIRS5__ARCTIC_BASIC,
+    FIRS5__TROPIC_BASIC,
+    FIRS5__STEELTOWN,
+    FIRS5__IN_A_HOT_COUNTRY,
+    ECS, // 1.2
+    YETI, // 0.1.6
+    NAIS__NORTH_AMERICA, // 1.0.6
     XIS__THE_LOT, // 0.6
     AXIS__STEELTOWN, // 2.2.0
-    AXIS__TROPICAL_PARADISE, // 2.2.0
+    AXIS__TROPICAL_PARADISE,
+    PIRS, // PIRS 2022
+    FIRS4__TEMPERATE_BASIC, // 4.3.0
+    FIRS4__ARCTIC_BASIC,
+    FIRS4__TROPIC_BASIC,
+    FIRS4__STEELTOWN,
+    FIRS4__IN_A_HOT_COUNTRY,
+    FIRS3__TEMPERATE_BASIC, // 3.0.12
+    FIRS3__ARCTIC_BASIC,
+    FIRS3__TROPIC_BASIC,
+    FIRS3__STEELTOWN,
+    FIRS3__IN_A_HOT_COUNTRY,
+    FIRS3__EXTREME,
+    FIRS2__TEMPERATE_BASIC, // 2.1.5
+    FIRS2__ARCTIC_BASIC,
+    FIRS2__TROPIC_BASIC,
+    FIRS2__IN_A_HOT_COUNTRY,
+    FIRS2__EXTREME,
+    FIRS1__FIRS_ECONOMY, // 1.4
+    FIRS1__TEMPERATE_BASIC,
+    FIRS1__ARCTIC_BASIC,
+    FIRS1__TROPIC_BASIC,
+    FIRS1__HEARTH_OF_DARKNESS,
     OTIS, // 05
     IOTC, // 0.1.4
     LUMBERJACK, // 0.1.0
     WRBI, // 1200
+    ITI, // 1.6
     ITI2, // 2.14
     REAL, // Real Industries Beta
     MINIMALIST, // 1.1
-    PIRS, // PIRS 2022
     END,
+}
+
+// Squirrel 2.2: const requires literal scalar; Economies.END is an expression
+::FORCE_GENERATED <- Economies.END;  // Sentinel: use generated economy (setting 1)
+
+function GetForcedEconomyEnum() {
+    local setting = GSController.GetSetting("force_economy");
+    if (setting == 0) return null;
+    if (setting == 1) return FORCE_GENERATED;
+    return setting - 1;  // setting 2 -> enum 1, setting 46 -> enum 45
+}
+
+function FormatCargoListForLog(list) {
+    local s = "";
+    foreach (i, label in list) {
+        if (i > 0) s += ",";
+        s += (label != null ? label : "null") + "(" + i + ")";
+    }
+    return s;
 }
 
 /* Cargolist of supported industry set's cargos. Used to check if
@@ -223,20 +243,21 @@ function GetEconomyCargoList(economy, cargo_list) {
         return ["ACID","GRVL","ALUM","CBLK","CSTI","CMNT","FOOD","CHLO","SOAP","COAL",
                 "CTAR","COKE","CCPR","POWR","ENSP","FMSP","FEAL","FOCA","GLAS","GOOD",
                 "HWAR","IORE","LIME","LYE_","MAIL","N7__","O2__","COAT","PASS","IRON",
-                "POTA","PPWK","PUMP","QLME","RBAR","RUBR","SALT","SAND","SCMT","SEAL",
-                "SLAG","SASH","STBL","STIG","STBR","STPP","STSE","STSH","STSL","STTB",
-                "STWR","SULP","TYCO","TYRE","VEHI","VBOD","VENG","VPTS","WELD","ZINC"];
+                "POTA","PPWK","PLNT","PUMP","QLME","RBAR","RUBR","SALT","SAND","SCMT",
+                "SEAL","SLAG","SASH","STBL","STIG","STBR","STPP","STPL","STSH","STSL",
+                "STTB","STWR","STSW","SULP","TYCO","TYRE","VEHI","VBOD","VENG","VPTS",
+                "WELD","ZINC"];
     case(Economies.FIRS5__TEMPERATE_BASIC): // Temperate Basic
-        return ["BEER","RFPR","COAL","ENSP","FMSP","FISH","FRUT","GOOD","IORE","FOOD",
+        return ["BEER","CHEM","COAL","ENSP","FMSP","FISH","FRUT","GOOD","IORE","FOOD",
                 "KAOL","LVST","MAIL","MILK","PASS","SAND","SCMT","STEL"];
     case(Economies.FIRS5__ARCTIC_BASIC): // Arctic Basic
         return ["NH3_","ENSP","BOOM","FMSP","FERT","FISH","FOOD","KAOL","WOOD","MAIL",
                 "PAPR","PASS","PEAT","PHOS","POTA","PORE","SULP","WDPR","ZINC"];
     case(Economies.FIRS5__TROPIC_BASIC): // Tropic Basic
-        return ["BEER","BEAN","RFPR","JAVA","COPR","CORE","ENSP","FMSP","FISH","FOOD",
+        return ["BEER","BEAN","CHEM","JAVA","COPR","CORE","ENSP","FMSP","FISH","FOOD",
                 "FRUT","GOOD","GRAI","LVST","MAIL","NITR","OIL_","PASS","WOOL"];
     case(Economies.FIRS5__IN_A_HOT_COUNTRY): // In A Hot Country
-        return ["GRVL","BEER","BDMT","CASS","RFPR","CLAY","JAVA","COPR","CORE","DIAM",
+        return ["GRVL","BEER","BDMT","CASS","CHEM","CLAY","JAVA","COPR","CORE","DIAM",
                 "EOIL","ENSP","FMSP","FOOD","FRUT","GOOD","LVST","WOOD","MAIL","MAIZ",
                 "MNO2","NUTS","OIL_","PASS","PETR","PHOS","RUBR","SAND","WDPR"];
     case(Economies.XIS__THE_LOT): // XIS 0.6: The Lot
@@ -452,9 +473,606 @@ function ConstructECSVectorCargoList(cargo_list) {
     return return_list;
 }
 
-/* Here are defined the cargo categories and other data for each
- * set. Follow explanations below to change category data.
- */
+::CargoSettings <- {
+    [Economies.BASESET__TEMPERATE] = { // Base temperate
+        limiter = [0,2],
+        cat = [[0,2],
+               [1,3,4,6,7,8],
+               [5,9,10]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.PRODUCTS],
+        pop = [0,1000,4000],
+        perm = [60,45,25],
+        decay = [0.4,0.2,0.1]
+    },
+    [Economies.BASESET__ARCTIC] = { // Base arctic
+        limiter = [0,2],
+        cat = [[0,2],
+               [1,3,4,6,7,10],
+               [5,9,11]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.PRODUCTS],
+        pop = [0,1000,4000],
+        perm = [60,45,25],
+        decay = [0.4,0.2,0.1]
+    },
+    [Economies.BASESET__TROPICAL] = { // Base tropical
+        limiter = [0,2],
+        cat = [[0,2],
+               [1,3,4,6,7,8,9,10],
+               [5,11]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.PRODUCTS],
+        pop = [0,1000,4000],
+        perm = [60,45,25],
+        decay = [0.4,0.2,0.1]
+    },
+    [Economies.BASESET__TOYLAND] = { // Base toyland
+        limiter = [0,2],
+        cat = [[0,2],
+               [1,4,6,7,8,9,10],
+               [3,5,11]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.PRODUCTS],
+        pop = [0,1000,4000],
+        perm = [60,45,25],
+        decay = [0.4,0.2,0.1]
+    },
+    [Economies.FIRS1__FIRS_ECONOMY] = { // FIRS 1.4 - Firs Economy
+        limiter = [0,2],
+        cat = [[0,2],
+               [4,6,10,12,13,14],
+               [1,3,7,8,15,16,17,20,22,26,27,31],
+               [9,18,19,21,23,24],
+               [5,11,25,28,29]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS1__TEMPERATE_BASIC] = { // FIRS 1.4 - Temperate Basic
+        limiter = [0,2],
+        cat = [[0,2],
+               [4,10,13],
+               [1,8,16,17,19],
+               [9,18,20,23,24],
+               [5,11,29]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS1__ARCTIC_BASIC] = { // FIRS 1.4 - Arctic Basic
+        limiter = [0,2],
+        cat = [[0,2],
+               [4,6,14],
+               [3,7,8,16],
+               [13,18,21,23,24],
+               [5,11,25,29]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS1__TROPIC_BASIC] = { // FIRS 1.4 - Tropic Basic
+        limiter = [0,2],
+        cat = [[0,2],
+               [4,6,10,12,13],
+               [3,15,17,27],
+               [18,21,23,24],
+               [5,11,19]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS1__HEARTH_OF_DARKNESS] = { // FIRS 1.4 - Hearth of the Darkness
+        limiter = [0,2],
+        cat = [[0,2],
+               [6,10,12,13,14],
+               [1,3,7,8,22,27],
+               [18,20,21,24],
+               [5,11,28,29]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.ECS] = { // ECS 1.2
+        limiter = [0,2],
+        cat = [[0,2,31],
+               [4,6,13,14,22,27],
+               [1,3,7,8,10,15,17,26,29],
+               [9,12,18,19,20,21,23],
+               [5,11,24,25,28]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS2__TEMPERATE_BASIC] = { // FIRS 2 - Temperate Basic
+        limiter = [0,2],
+        cat = [[0,2],
+               [9,10,13,16],
+               [4,6,12,17,18],
+               [3,7,8,14,15],
+               [1,5,11]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS2__ARCTIC_BASIC] = { // FIRS 2 - Arctic Basic
+        limiter = [0,2],
+        cat = [[0,2],
+               [11],
+               [1,4,9,13,14,15,16,19],
+               [3,6,7,8,10,12,17],
+               [5,18]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS2__TROPIC_BASIC] = { // FIRS 2 - Tropic Basic
+        limiter = [0,2],
+        cat = [[0,2],
+               [1,3,6,12,13,14,15],
+               [8,17,18,19],
+               [4,9,10,16],
+               [5,7,11]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS2__IN_A_HOT_COUNTRY] = { // FIRS 2 - In a Hot Country
+        limiter = [0,2],
+        cat = [[0,2],
+               [4,8,16,17,19,22],
+               [7,10,12,20,23,25,26,27,28,29],
+               [6,13,14,15,18,21,24],
+               [1,3,5,9,11]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS2__EXTREME] = { // FIRS 2 - Extreme
+        limiter = [0,2],
+        cat = [[0,2],
+               [12,13,14,16,20,28],
+               [3,7,8,15,21,23,24,25,26,27,29,30],
+               [6,9,10,17,18,19],
+               [1,4,5,11,22]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.YETI] = { // YETI 0.1.6
+        limiter = [0,2],
+        cat = [[0,2,16,21],
+               [6,7,18],
+               [1,3,10,17,19,20],
+               [12,13,14],
+               [4,8,15]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS3__TEMPERATE_BASIC] = { // FIRS 3 - Temperate Basic
+        limiter = [0,2],
+        cat = [[0,2],
+               [9,10,13,14],
+               [4,6,12,15,16],
+               [3,7,8,17],
+               [1,5,11]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS3__ARCTIC_BASIC] = { // FIRS 3 - Arctic Basic
+        limiter = [0,2],
+        cat = [[0,2],
+               [8,11,14],
+               [1,7,10,17,18],
+               [3,4,9,13,15],
+               [5,6,12,16]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS3__TROPIC_BASIC] = { // FIRS 3 - Tropic Basic
+        limiter = [0,2],
+        cat = [[0,2],
+               [1,3,6,12,13,14,15],
+               [8,16,17,18],
+               [4,9,10],
+               [5,7,11]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS3__STEELTOWN] = { // FIRS 3 - Steeltown
+        limiter = [0,2],
+        cat = [[0,2],
+               [9,10,11,13,14,19,25],
+               [12,17,21,22,23],
+               [3,4,6,7,8,15,16,18,26],
+               [1,5,24,27,28,29,30]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.LOCAL_PRODUCTION,CatLabels.IMPORTED_GOODS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS3__IN_A_HOT_COUNTRY] = { // FIRS 3 and 4.0-4.1 - In A Hot Coutry
+        limiter = [0,2],
+        cat = [[0,2],
+               [4,8,16,17,19,21],
+               [7,10,12,20,22,24,25,26,27,28],
+               [6,13,14,15,18,23],
+               [1,3,5,9,11]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS3__EXTREME] = { // FIRS 3 - Extreme
+        limiter = [0,2],
+        cat = [[0,2],
+               [12,13,14,16,20,28],
+               [3,7,8,15,21,23,24,25,26,27,29,30],
+               [6,9,10,17,18,19],
+               [1,4,5,11,22]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.NAIS__NORTH_AMERICA] = { // NAIS 1.0.6 - North America
+        limiter = [0,2],
+        cat = [[0,2],
+               [10,12,15,17,21,25],
+               [1,6,7,8,16,22,23,26,27,28,29,30,31],
+               [4,9,13,14,18,20,24],
+               [3,5,11,19]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.ITI] = { // Improved Town Industries 1.6
+        limiter = [0,2,11],
+        cat = [[0,2,11],
+               [1,3,7,8,12,13],
+               [4,5,6,9,10,14,15]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.PRODUCTS],
+        pop = [0,1000,4000],
+        perm = [60,45,25],
+        decay = [0.4,0.2,0.1]
+    },
+    [Economies.FIRS4__TEMPERATE_BASIC] = { // FIRS 4.3: Temperate Basic
+        limiter = [0,2],
+        cat = [[0,2],
+               [8,9,13,14],
+               [4,10,12,15,16],
+               [3,6,7,17],
+               [1,5,11]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS4__ARCTIC_BASIC] = { // FIRS 4.3: Arctic Basic
+        limiter = [0,2],
+        cat = [[0,2],
+               [1,7,11,15],
+               [8,9,13,14,16],
+               [3,5,10,17],
+               [4,6,12,18]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS4__TROPIC_BASIC] = { // FIRS 4.3: Tropic Basic
+        limiter = [0,2],
+        cat = [[0,2],
+               [1,3,6,12,13,14,15],
+               [8,16,17,18],
+               [4,9,10],
+               [5,7,11]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS4__STEELTOWN] = { // FIRS 4.3: Steeltown
+        limiter = [0,2],
+        cat = [[0,2],
+               [11,13,21,22,25,32,33,34,36,47],
+               [4,12,16,19,24,26,29,31,46],
+               [3,6,7,8,17,20,27,37,39,40],
+               [5,9,28,38,42,43,44,45]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.LOCAL_PRODUCTION,CatLabels.IMPORTED_GOODS,
+                CatLabels.MANUFACTORING_COMPS,CatLabels.FINAL_AND_VEHICLES],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1],
+        cat_6 = {
+            items = [1,10,14,15,18,23,30,35,41],
+            insert_idx = 3,
+            label = CatLabels.REFINED_MATS,
+            pop_active = [0, 500, 1000, 4000, 8000, 12000],
+            perm_active = [60, 20, 20, 15, 15, 10],
+            decay_active = [0.4, 0.2, 0.2, 0.15, 0.15, 0.1]
+        }
+    },
+    [Economies.FIRS4__IN_A_HOT_COUNTRY] = { // FIRS 4.3 -In A Hot Coutry
+        limiter = [0,2],
+        cat = [[0,2],
+               [4,8,16,17,20,22],
+               [7,10,12,18,21,23,25,26,27,28],
+               [6,13,14,15,19,24],
+               [1,3,5,9,11]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS5__STEELTOWN] = { // FIRS 5.1.1: Steeltown
+        limiter = [24,28],
+        cat = [[24,28],
+               [1,6,9,10,11,21,22,25,26,30,37,38,39,41,42],
+               [0,2,8,13,16,27,36,61],
+               [14,17,32,33,35,40,45,46,48,50,51,52,54,55,60],
+               [5,12,19,20,31,47,56,57,58,59]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.IMPORTED_GOODS,
+                CatLabels.MANUFACTORING_COMPS,CatLabels.FINAL_AND_VEHICLES],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1],
+        cat_6 = {
+            items = [3,4,7,15,18,23,29,34,43,44,49,53],
+            insert_idx = 3,
+            label = CatLabels.REFINED_MATS,
+            pop_active = [0, 500, 1000, 4000, 8000, 12000],
+            perm_active = [60, 20, 20, 15, 15, 10],
+            decay_active = [0.4, 0.2, 0.2, 0.15, 0.15, 0.1]
+        }
+    },
+    [Economies.FIRS5__TEMPERATE_BASIC] = { // FIRS 5.0: Temperate Basic
+        limiter = [14,12],
+        cat = [[14,12],
+               [5,6,11,13],
+               [2,8,10,15,16],
+               [1,3,4,17],
+               [0,7,9]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS5__ARCTIC_BASIC] = { // FIRS 5.0: Arctic Basic
+        limiter = [11,9],
+        cat = [[11,9],
+               [0,5,6,14],
+               [7,8,12,13,15],
+               [1,3,17,16],
+               [2,4,10,18]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS5__TROPIC_BASIC] = { // FIRS 5.0: Tropic Basic
+        limiter = [17,14],
+        cat = [[17,14],
+               [0,1,3,8,10,12,13],
+               [5,15,16,18],
+               [2,6,7],
+               [11,4,9]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.FIRS5__IN_A_HOT_COUNTRY] = { // FIRS 5.0 -In A Hot Coutry
+        limiter = [23,18],
+        cat = [[23,18],
+               [3,6,14,16,19,21],
+               [5,8,9,17,20,22,25,26,27,0],
+               [4,10,11,12,28,24],
+               [1,2,15,7,13]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.XIS__THE_LOT] = { // XIS 0.6: The Lot
+        limiter = [0,2],
+        cat = [[0,2],
+               [6,11,23,24,25,29,33,38,54],
+               [4,12,13,16,26,27,28,31,34,35,40,43,44,46,47,48,49,50,52,59,60],
+               [1,8,9,10,14,15,19,20,21,22,30,32,37,41,45,51,53,55,61],
+               [3,5,7,17,18,36,39,42,56,57,58]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
+                CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1]
+    },
+    [Economies.AXIS__STEELTOWN] = { // AXIS 2.2.0: Steel City
+        limiter = [0,2],
+        cat = [[0,2],
+               [9, 17, 18, 32, 33, 36, 37, 38, 45, 47, 50, 51, 52, 53], //raw
+               [1, 4, 10, 14, 15, 19, 21, 24, 26, 31, 35, 41, 42, 46, 57, 63], //processed
+               [3, 6, 7, 8, 12, 13, 20, 29, 39, 43, 48, 55, 56], //intermediate
+               [5, 16, 22, 23, 25, 40, 44, 54, 58, 59, 60, 61, 62] //complex
+        ],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_AND_FOOD,CatLabels.REFINED_MATS,
+                CatLabels.MANUFACTORING_COMPS, CatLabels.FINAL_AND_VEHICLES ],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1],
+        cat_6 = {
+            items = [11, 27, 28, 30, 34, 49],
+            insert_idx = 1,
+            label = CatLabels.RAW_FOOD,
+            rename_idx = 1,
+            rename_label = CatLabels.RAW_MATERIALS,
+            pop_active = [0, 500, 1000, 4000, 8000, 12000],
+            perm_active = [60, 20, 20, 15, 15, 10],
+            decay_active = [0.4, 0.2, 0.2, 0.15, 0.15, 0.1]
+        }
+    },
+    [Economies.AXIS__TROPICAL_PARADISE] = { // AXIS 2.2.0: Tropical Paradise
+        limiter = [0,2],
+        cat = [[0,2],
+               [8, 10, 15, 27, 28, 30, 33, 34, 35, 39, 42, 46, 47, 48, 49, 50], // "Raw materials"
+               [1, 4, 7, 38, 57, 12, 14, 16, 25, 60, 40, 41, 44, 51, 52, 58, 59], // "Refined materials"
+               [13, 9, 18, 20, 36, 37, 43, 45, 53, 54, 61, 62], // "Manufacturing components"
+               [5, 6, 17, 19, 63] // "Finished goods and vehicles"
+        ],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_AND_FOOD,CatLabels.REFINED_MATS,
+                CatLabels.MANUFACTORING_COMPS, CatLabels.FINAL_AND_VEHICLES ],
+        pop = [0,500,1000,4000,8000],
+        perm = [60,25,25,15,10],
+        decay = [0.4,0.2,0.2,0.1,0.1],
+        cat_6 = {
+            items = [3, 11, 21, 22, 23, 24, 26, 29, 31, 32, 55, 56],
+            insert_idx = 1,
+            label = CatLabels.RAW_FOOD,
+            rename_idx = 1,
+            rename_label = CatLabels.RAW_MATERIALS,
+            pop_active = [0, 500, 1000, 4000, 8000, 12000],
+            perm_active = [60, 20, 20, 15, 15, 10],
+            decay_active = [0.4, 0.2, 0.2, 0.15, 0.15, 0.1]
+        }
+    },
+    [Economies.OTIS] = { // OTIS 03
+        limiter = [0,2],
+        cat = [[0,2],
+               [1,4,6,7,8,9,10,11,13,14,15,16,17,19,20,23,26,28,29,30,31,32,40,44,49,51,55,59,60,63],
+               [3,5,12,22,24,25,27,33,36,38,39,42,43,45,46,48,50,52,53,54,56],
+               [18,21,34,35,37,41,47,57,58,61,62]],
+        list = [CatLabels.CATEGORY_I,CatLabels.CATEGORY_II,CatLabels.CATEGORY_III,
+                CatLabels.CATEGORY_IV],
+        pop = [0,500,1000,4000],
+        perm = [60,25,25,15],
+        decay = [0.4,0.2,0.2,0.1]
+    },
+    [Economies.IOTC] = { // IOTC 0.1.2
+        limiter = [0,2],
+        cat = [[0,2],
+               [6,8,12,13,15],
+               [10,14,16,17],
+               [4,5,20,21]],
+        list = [CatLabels.CATEGORY_I,CatLabels.CATEGORY_II,CatLabels.CATEGORY_III,
+                CatLabels.CATEGORY_IV],
+        pop = [0,500,1500,4000],
+        perm = [60,35,25,15],
+        decay = [0.4,0.3,0.2,0.1]
+    },
+    [Economies.LUMBERJACK] = { // Lumberjack Industries 0.1.0
+        limiter = [2],
+        cat = [[2],
+               [12],
+               [5],
+               [1]],
+        list = [CatLabels.CATEGORY_I,CatLabels.CATEGORY_II,CatLabels.CATEGORY_III,
+                CatLabels.CATEGORY_IV],
+        pop = [500,1500,3000,6000],
+        perm = [25,25,25,25],
+        decay = [0.3,0.3,0.3,0.3]
+    },
+    [Economies.WRBI] = { // WRBI 1200
+        limiter = [0,2],
+        cat = [[0,2],
+               [1,3,4,6,7,8,21,23],
+               [9,25,26,27,30],
+               [5,10,11,22,28,29]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1500,4000],
+        perm = [60,35,25,15],
+        decay = [0.4,0.3,0.2,0.1]
+    },
+    [Economies.ITI2] = { // Improved Town Industries 2
+        limiter = [0,2,20],
+        cat = [[0],
+               [12],
+               [13],
+               [5],
+               [14]],
+        list = [CatLabels.CATEGORY_I,CatLabels.CATEGORY_II,CatLabels.CATEGORY_III,
+                CatLabels.CATEGORY_IV,CatLabels.CATEGORY_V],
+        pop = [0,1000,2000,3000,4000],
+        perm = [60,45,35,25,15],
+        decay = [0.5,0.4,0.3,0.2,0.1]
+    },
+    [Economies.REAL] = { // Real Industries Beta
+        limiter = [0,2,5],
+        cat = [[0,2,5],
+               [1,3,4,6,7,9,10,11,16],
+               [8,12,22,23,24],
+               [13,14,15,18,20],
+               [17,19,21,25]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.PRODUCTS,
+                CatLabels.PUBLIC_SERVICES,CatLabels.FINAL_PRODUCTS],
+        pop = [0,1000,2000,3000,4000],
+        perm = [60,45,35,15,15],
+        decay = [0.5,0.4,0.3,0.1,0.1]
+    },
+    [Economies.MINIMALIST] = { // Minimalist Industries 1.1
+        limiter = [0,2],
+        cat = [[0,2],
+               [5]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.PRODUCTS],
+        pop = [0,500],
+        perm = [60,45],
+        decay = [0.4,0.4]
+    },
+    [Economies.PIRS] = { // PIRS 2022
+        limiter = [0,2],
+        cat = [[0,2],
+               [1,3,4,6,7,8,12],
+               [9,10,13,14,15,16],
+               [5,11]],
+        list = [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS],
+        pop = [0,500,1500,4000],
+        perm = [60,35,25,15],
+        decay = [0.4,0.3,0.2,0.1]
+    }
+};
+
 function DefineCargosBySettings(economy)
 {
     /* Setup global cargo variables, per cargo categories: (Cat 1:
@@ -465,6 +1083,7 @@ function DefineCargosBySettings(economy)
      * industrial goods).
      *
      * For each industry set, we define:
+     * ::CargoLimiter: categories of cargo required to monitor town growth
      * ::CargoCat: the base categories of cargo. For each
      * category, an array of cargo types is created. For cargo Id
      * references, enable debugging and watch at the AI/GameScript
@@ -478,618 +1097,35 @@ function DefineCargosBySettings(economy)
      * ::CargoDecay: defines the part of the stockpiled cargos
      * which is lost each month
      */
-    switch (economy) {
-        case(Economies.BASESET__TEMPERATE): // Base temperate
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [1,3,4,6,7,8],
-                       [5,9,10]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.PRODUCTS];
-            ::CargoMinPopDemand <- [0,1000,4000];
-            ::CargoPermille <- [60,45,25];
-            ::CargoDecay <- [0.4,0.2,0.1];
-            break;
-        case(Economies.BASESET__ARCTIC): //Base arctic
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [1,3,4,6,7,10],
-                       [5,9,11]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.PRODUCTS];
-            ::CargoMinPopDemand <- [0,1000,4000];
-            ::CargoPermille <- [60,45,25];
-            ::CargoDecay <- [0.4,0.2,0.1];
-            break;
-        case(Economies.BASESET__TROPICAL): //Base tropical
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [1,3,4,6,7,8,9,10],
-                       [5,11]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.PRODUCTS];
-            ::CargoMinPopDemand <- [0,1000,4000];
-            ::CargoPermille <- [60,45,25];
-            ::CargoDecay <- [0.4,0.2,0.1];
-            break;
-        case(Economies.BASESET__TOYLAND): //Base toyland
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [1,4,6,7,8,9,10],
-                       [3,5,11]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.PRODUCTS];
-            ::CargoMinPopDemand <- [0,1000,4000];
-            ::CargoPermille <- [60,45,25];
-            ::CargoDecay <- [0.4,0.2,0.1];
-            break;
-        case(Economies.FIRS1__FIRS_ECONOMY): // FIRS 1.4 - Firs Economy
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [4,6,10,12,13,14],
-                       [1,3,7,8,15,16,17,20,22,26,27,31],
-                       [9,18,19,21,23,24],
-                       [5,11,25,28,29]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS1__TEMPERATE_BASIC): // FIRS 1.4 - Temperate Basic
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [4,10,13],
-                       [1,8,16,17,19],
-                       [9,18,20,23,24],
-                       [5,11,29]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS1__ARCTIC_BASIC): // FIRS 1.4 - Arctic Basic
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [4,6,14],
-                       [3,7,8,16],
-                       [13,18,21,23,24],
-                       [5,11,25,29]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS1__TROPIC_BASIC): // FIRS 1.4 - Tropic Basic
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [4,6,10,12,13],
-                       [3,15,17,27],
-                       [18,21,23,24],
-                       [5,11,19]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS1__HEARTH_OF_DARKNESS): // FIRS 1.4 - Hearth of the Darkness
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [6,10,12,13,14],
-                       [1,3,7,8,22,27],
-                       [18,20,21,24],
-                       [5,11,28,29]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.ECS): //ECS 1.2
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2,31],
-                          [4,6,13,14,22,27],
-                          [1,3,7,8,10,15,17,26,29],
-                          [9,12,18,19,20,21,23],
-                          [5,11,24,25,28]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS2__TEMPERATE_BASIC): // FIRS 2 - Temperate Basic
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                          [9,10,13,16],
-                          [4,6,12,17,18],
-                          [3,7,8,14,15],
-                          [1,5,11]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS2__ARCTIC_BASIC): // FIRS 2 - Arctic Basic
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                          [11],
-                          [1,4,9,13,14,15,16,19],
-                          [3,6,7,8,10,12,17],
-                          [5,18]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS2__TROPIC_BASIC): // FIRS 2 - Tropic Basic
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                          [1,3,6,12,13,14,15],
-                          [8,17,18,19],
-                          [4,9,10,16],
-                          [5,7,11]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS2__IN_A_HOT_COUNTRY): // FIRS 2 - In a Hot Country
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                          [4,8,16,17,19,22],
-                          [7,10,12,20,23,25,26,27,28,29],
-                          [6,13,14,15,18,21,24],
-                          [1,3,5,9,11]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS2__EXTREME): // FIRS 2 - Extreme
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                          [12,13,14,16,20,28],
-                          [3,7,8,15,21,23,24,25,26,27,29,30],
-                          [6,9,10,17,18,19],
-                          [1,4,5,11,22]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.YETI): //YETI 0.1.6
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2,16,21],
-                       [6,7,18],
-                       [1,3,10,17,19,20],
-                       [12,13,14],
-                       [4,8,15]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS3__TEMPERATE_BASIC): // FIRS 3 - Temperate Basic
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [9,10,13,14],
-                       [4,6,12,15,16],
-                       [3,7,8,17],
-                       [1,5,11]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS3__ARCTIC_BASIC): // FIRS 3 - Arctic Basic
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [8,11,14],
-                       [1,7,10,17,18],
-                       [3,4,9,13,15],
-                       [5,6,12,16]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS3__TROPIC_BASIC): // FIRS 3 - Tropic Basic
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [1,3,6,12,13,14,15],
-                       [8,16,17,18],
-                       [4,9,10],
-                       [5,7,11]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS3__STEELTOWN): // FIRS 3 - Steeltown
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [9,10,11,13,14,19,25],
-                       [12,17,21,22,23],
-                       [3,4,6,7,8,15,16,18,26],
-                       [1,5,24,27,28,29,30]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.LOCAL_PRODUCTION,CatLabels.IMPORTED_GOODS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS3__IN_A_HOT_COUNTRY): // FIRS 3 and 4.0-4.1 - In A Hot Coutry
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [4,8,16,17,19,21],
-                       [7,10,12,20,22,24,25,26,27,28],
-                       [6,13,14,15,18,23],
-                       [1,3,5,9,11]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS3__EXTREME): // FIRS 3 - Extreme
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [12,13,14,16,20,28],
-                       [3,7,8,15,21,23,24,25,26,27,29,30],
-                       [6,9,10,17,18,19],
-                       [1,4,5,11,22]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.NAIS__NORTH_AMERICA): // NAIS 1.0.6 - North America
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [10,12,15,17,21,25],
-                       [1,6,7,8,16,22,23,26,27,28,29,30,31],
-                       [4,9,13,14,18,20,24],
-                       [3,5,11,19]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.ITI): // Improved Town Industries 1.6
-            ::CargoLimiter <- [0,2,11];
-            ::CargoCat <- [[0,2,11],
-                       [1,3,7,8,12,13],
-                       [4,5,6,9,10,14,15]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.PRODUCTS];
-            ::CargoMinPopDemand <- [0,1000,4000];
-            ::CargoPermille <- [60,45,25];
-            ::CargoDecay <- [0.4,0.2,0.1];
-            break;
-        case(Economies.FIRS4__TEMPERATE_BASIC): // FIRS 4.3: Temperate Basic
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [8,9,13,14],
-                       [4,10,12,15,16],
-                       [3,6,7,17],
-                       [1,5,11]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS4__ARCTIC_BASIC): // FIRS 4.3: Arctic Basic
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [1,7,11,15],
-                       [8,9,13,14,16],
-                       [3,5,10,17],
-                       [4,6,12,18]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS4__TROPIC_BASIC): // FIRS 4.3: Tropic Basic
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [1,3,6,12,13,14,15],
-                       [8,16,17,18],
-                       [4,9,10],
-                       [5,7,11]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS4__STEELTOWN): // FIRS 4.3: Steeltown
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [11,13,21,22,25,32,33,34,36,47],
-                       [4,12,16,19,24,26,29,31,46],
-                       [3,6,7,8,17,20,27,37,39,40],
-                       [5,9,28,38,42,43,44,45]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.LOCAL_PRODUCTION,CatLabels.IMPORTED_GOODS,
-                       CatLabels.MANUFACTORING_COMPS,CatLabels.FINAL_AND_VEHICLES];
 
-            local cat_6 = [1,10,14,15,18,23,30,35,41];
-            if (::SettingsTable.cargo_6_category) {
-                ::CargoCat.insert(3, cat_6);
-                ::CargoCatList.insert(3, CatLabels.REFINED_MATS);
-                ::CargoMinPopDemand <- [0, 500, 1000, 4000, 8000, 12000];
-                ::CargoPermille <- [60, 20, 20, 15, 15, 10];
-                ::CargoDecay <- [0.4, 0.2, 0.2, 0.15, 0.15, 0.1];
-            } else {
-                ::CargoCat[3].extend(cat_6);
-                ::CargoMinPopDemand <- [0, 500, 1000, 4000, 8000];
-                ::CargoPermille <- [60, 25, 25, 15, 10];
-                ::CargoDecay <- [0.4, 0.2, 0.2, 0.1, 0.1];
-            }
-            break;
-        case(Economies.FIRS4__IN_A_HOT_COUNTRY): // FIRS 4.3 -In A Hot Coutry
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [4,8,16,17,20,22],
-                       [7,10,12,18,21,23,25,26,27,28],
-                       [6,13,14,15,19,24],
-                       [1,3,5,9,11]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS5__STEELTOWN): // FIRS 5.0: Steeltown
-            ::CargoLimiter <- [24,28];
-            ::CargoCat <- [[24,28],
-                       [1,6,9,10,11,21,22,25,26,30,36,37,38,40,41],
-                       [0,2,8,13,16,27,35,59],
-                       [14,17,32,34,39,44,45,47,49,50,52,53,58],
-                       [5,12,19,20,31,46,54,55,56,57]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.IMPORTED_GOODS,
-                       CatLabels.MANUFACTORING_COMPS,CatLabels.FINAL_AND_VEHICLES];
+    // Lookup settings
+    if (!(economy in ::CargoSettings)) {
+        if (!CreateDefaultCargoCat())
+            return InitError.CARGO_LIST;
+    } else {
+        local s = ::CargoSettings[economy];
+        ::CargoLimiter <- s.limiter;
+        ::CargoCat <- s.cat;
+        ::CargoCatList <- s.list;
+        ::CargoMinPopDemand <- s.pop;
+        ::CargoPermille <- s.perm;
+        ::CargoDecay <- s.decay;
 
-            local cat_6 = [3,4,7,15,18,23,29,33,42,43,48,51];
+        if ("cat_6" in s) {
+            local c6 = s.cat_6;
             if (::SettingsTable.cargo_6_category) {
-                ::CargoCat.insert(3, cat_6);
-                ::CargoCatList.insert(3, CatLabels.REFINED_MATS);
-                ::CargoMinPopDemand <- [0, 500, 1000, 4000, 8000, 12000];
-                ::CargoPermille <- [60, 20, 20, 15, 15, 10];
-                ::CargoDecay <- [0.4, 0.2, 0.2, 0.15, 0.15, 0.1];
+                if ("rename_idx" in c6) {
+                    ::CargoCatList[c6.rename_idx] = c6.rename_label;
+                }
+                ::CargoCat.insert(c6.insert_idx, c6.items);
+                ::CargoCatList.insert(c6.insert_idx, c6.label);
+                ::CargoMinPopDemand <- c6.pop_active;
+                ::CargoPermille <- c6.perm_active;
+                ::CargoDecay <- c6.decay_active;
             } else {
-                ::CargoCat[3].extend(cat_6);
-                ::CargoMinPopDemand <- [0, 500, 1000, 4000, 8000];
-                ::CargoPermille <- [60, 25, 25, 15, 10];
-                ::CargoDecay <- [0.4, 0.2, 0.2, 0.1, 0.1];
+                ::CargoCat[c6.insert_idx].extend(c6.items);
             }
-            break;
-        case(Economies.FIRS5__TEMPERATE_BASIC): // FIRS 5.0: Temperate Basic
-            ::CargoLimiter <- [14,12];
-            ::CargoCat <- [[14,12],
-                       [5,6,11,13],
-                       [2,8,10,15,16],
-                       [1,3,4,17],
-                       [0,7,9]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS5__ARCTIC_BASIC): // FIRS 5.0: Arctic Basic
-            ::CargoLimiter <- [11,9];
-            ::CargoCat <- [[11,9],
-                       [0,5,6,14],
-                       [7,8,12,13,15],
-                       [1,3,17,16],
-                       [2,4,10,18]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS5__TROPIC_BASIC): // FIRS 5.0: Tropic Basic
-            ::CargoLimiter <- [17,14];
-            ::CargoCat <- [[17,14],
-                       [0,1,3,8,10,12,13],
-                       [5,15,16,18],
-                       [2,6,7],
-                       [11,4,9]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.FIRS5__IN_A_HOT_COUNTRY): // FIRS 5.0 -In A Hot Coutry
-            ::CargoLimiter <- [23,18];
-            ::CargoCat <- [[23,18],
-                       [3,6,14,16,19,21],
-                       [5,8,9,17,20,22,25,26,27,0],
-                       [4,10,11,12,28,24],
-                       [1,2,15,7,13]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.XIS__THE_LOT): // XIS 0.6: The Lot
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [6,11,23,24,25,29,33,38,54],
-                       [4,12,13,16,26,27,28,31,34,35,40,43,44,46,47,48,49,50,52,59,60],
-                       [1,8,9,10,14,15,19,20,21,22,30,32,37,41,45,51,53,55,61],
-                       [3,5,7,17,18,36,39,42,56,57,58]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_FOOD,CatLabels.RAW_MATERIALS,
-                       CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1000,4000,8000];
-            ::CargoPermille <- [60,25,25,15,10];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1,0.1];
-            break;
-        case(Economies.AXIS__STEELTOWN): // AXIS 2.2.0: Steel City
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                    [9, 17, 18, 32, 33, 36, 37, 38, 45, 47, 50, 51, 52, 53], //raw
-                    [1, 4, 10, 14, 15, 19, 21, 24, 26, 31, 35, 41, 42, 46, 57, 63], //processed
-                    [3, 6, 7, 8, 12, 13, 20, 29, 39, 43, 48, 55, 56], //intermediate
-                    [5, 16, 22, 23, 25, 40, 44, 54, 58, 59, 60, 61, 62] //complex
-                ];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_AND_FOOD,CatLabels.REFINED_MATS,
-                    CatLabels.MANUFACTORING_COMPS, CatLabels.FINAL_AND_VEHICLES ];
-
-            local cat_6 = [11, 27, 28, 30, 34, 49]; // food
-            if (::SettingsTable.cargo_6_category) {
-                ::CargoCatList[1] = CatLabels.RAW_MATERIALS;
-                ::CargoCat.insert(1, cat_6);
-                ::CargoCatList.insert(1, CatLabels.RAW_FOOD);
-                ::CargoMinPopDemand <- [0, 500, 1000, 4000, 8000, 12000];
-                ::CargoPermille <- [60, 20, 20, 15, 15, 10];
-                ::CargoDecay <- [0.4, 0.2, 0.2, 0.15, 0.15, 0.1];
-            } else {
-                ::CargoCat[1].extend(cat_6);
-                ::CargoMinPopDemand <- [0, 500, 1000, 4000, 8000];
-                ::CargoPermille <- [60, 25, 25, 15, 10];
-                ::CargoDecay <- [0.4, 0.2, 0.2, 0.1, 0.1];
-            }
-            break;
-        case(Economies.AXIS__TROPICAL_PARADISE): // AXIS 2.2.0: Tropical Paradise
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                    [8, 10, 15, 27, 28, 30, 33, 34, 35, 39, 42, 46, 47, 48, 49, 50], // "Raw materials"
-                    [1, 4, 7, 38, 57, 12, 14, 16, 25, 60, 40, 41, 44, 51, 52, 58, 59], // "Refined materials"
-                    [13, 9, 18, 20, 36, 37, 43, 45, 53, 54, 61, 62], // "Manufacturing components"
-                    [5, 6, 17, 19, 63] // "Finished goods and vehicles"
-                ];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_AND_FOOD,CatLabels.REFINED_MATS,
-                    CatLabels.MANUFACTORING_COMPS, CatLabels.FINAL_AND_VEHICLES ];
-
-            local cat_6 = [3, 11, 21, 22, 23, 24, 26, 29, 31, 32, 55, 56]; // "Raw food"
-            if (::SettingsTable.cargo_6_category) {
-                ::CargoCatList[1] = CatLabels.RAW_MATERIALS;
-                ::CargoCat.insert(1, cat_6);
-                ::CargoCatList.insert(1, CatLabels.RAW_FOOD);
-                ::CargoMinPopDemand <- [0, 500, 1000, 4000, 8000, 12000];
-                ::CargoPermille <- [60, 20, 20, 15, 15, 10];
-                ::CargoDecay <- [0.4, 0.2, 0.2, 0.15, 0.15, 0.1];
-            } else {
-                ::CargoCat[1].extend(cat_6);
-                ::CargoMinPopDemand <- [0, 500, 1000, 4000, 8000];
-                ::CargoPermille <- [60, 25, 25, 15, 10];
-                ::CargoDecay <- [0.4, 0.2, 0.2, 0.1, 0.1];
-            }
-            break;
-        case(Economies.OTIS): // OTIS 03
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [1,4,6,7,8,9,10,11,13,14,15,16,17,19,20,23,26,28,29,30,31,32,40,44,49,51,55,59,60,63],
-                       [3,5,12,22,24,25,27,33,36,38,39,42,43,45,46,48,50,52,53,54,56],
-                       [18,21,34,35,37,41,47,57,58,61,62]];
-            ::CargoCatList <- [CatLabels.CATEGORY_I,CatLabels.CATEGORY_II,CatLabels.CATEGORY_III,
-                       CatLabels.CATEGORY_IV];
-            ::CargoMinPopDemand <- [0,500,1000,4000];
-            ::CargoPermille <- [60,25,25,15];
-            ::CargoDecay <- [0.4,0.2,0.2,0.1];
-            break;
-        case(Economies.IOTC): // IOTC 0.1.2
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [6,8,12,13,15],
-                       [10,14,16,17],
-                       [4,5,20,21]];
-            ::CargoCatList <- [CatLabels.CATEGORY_I,CatLabels.CATEGORY_II,CatLabels.CATEGORY_III,
-                       CatLabels.CATEGORY_IV];
-            ::CargoMinPopDemand <- [0,500,1500,4000];
-            ::CargoPermille <- [60,35,25,15];
-            ::CargoDecay <- [0.4,0.3,0.2,0.1];
-            break;
-        case(Economies.LUMBERJACK): // Lumberjack Industries 0.1.0
-            ::CargoLimiter <- [2];
-            ::CargoCat <- [[2],
-                       [12],
-                       [5],
-                       [1]];
-            ::CargoCatList <- [CatLabels.CATEGORY_I,CatLabels.CATEGORY_II,CatLabels.CATEGORY_III,
-                       CatLabels.CATEGORY_IV];
-            ::CargoMinPopDemand <- [500,1500,3000,6000];
-            ::CargoPermille <- [25,25,25,25];
-            ::CargoDecay <- [0.3,0.3,0.3,0.3];
-            break;
-        case(Economies.WRBI): // WRBI 1200
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                           [1,3,4,6,7,8,21,23],
-                           [9,25,26,27,30],
-                           [5,10,11,22,28,29]]
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1500,4000];
-            ::CargoPermille <- [60,35,25,15];
-            ::CargoDecay <- [0.4,0.3,0.2,0.1];
-            break;
-        case(Economies.ITI2): // Improved Town Industries 2
-            ::CargoLimiter <- [0,2,20];
-            ::CargoCat <- [[0],
-                       [12],
-                       [13],
-                       [5],
-                       [14]];
-            ::CargoCatList <- [CatLabels.CATEGORY_I,CatLabels.CATEGORY_II,CatLabels.CATEGORY_III,
-                       CatLabels.CATEGORY_IV,CatLabels.CATEGORY_V];
-            ::CargoMinPopDemand <- [0,1000,2000,3000,4000];
-            ::CargoPermille <- [60,45,35,25,15];
-            ::CargoDecay <- [0.5,0.4,0.3,0.2,0.1];
-            break;
-        case(Economies.REAL): // Real Industries Beta
-            ::CargoLimiter <- [0,2,5];
-            ::CargoCat <- [[0,2,5],
-                       [1,3,4,6,7,9,10,11,16],
-                       [8,12,22,23,24],
-                       [13,14,15,18,20],
-                       [17,19,21,25]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.PRODUCTS,
-                       CatLabels.PUBLIC_SERVICES,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,1000,2000,3000,4000];
-            ::CargoPermille <- [60,45,35,15,15];
-            ::CargoDecay <- [0.5,0.4,0.3,0.1,0.1];
-            break;
-        case(Economies.MINIMALIST): // Minimalist Industries 1.1
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [5]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.PRODUCTS];
-            ::CargoMinPopDemand <- [0,500];
-            ::CargoPermille <- [60,45];
-            ::CargoDecay <- [0.4,0.4];
-            break;
-        case(Economies.PIRS): // PIRS 2022
-            ::CargoLimiter <- [0,2];
-            ::CargoCat <- [[0,2],
-                       [1,3,4,6,7,8,12],
-                       [9,10,13,14,15,16],
-                       [5,11]];
-            ::CargoCatList <- [CatLabels.PUBLIC_SERVICES,CatLabels.RAW_MATERIALS,CatLabels.PROCESSED_MATERIALS,CatLabels.FINAL_PRODUCTS];
-            ::CargoMinPopDemand <- [0,500,1500,4000];
-            ::CargoPermille <- [60,35,25,15];
-            ::CargoDecay <- [0.4,0.3,0.2,0.1];
-            break;
-        default:
-            if (!CreateDefaultCargoCat())
-                return false;
-            break;
+        }
     }
 
     // Remove unused cargo ids
@@ -1111,21 +1147,102 @@ function DefineCargosBySettings(economy)
         }
     }
 
-    return true;
+    // Apply always_cat1 and always_limiter overrides
+    local always_cat1 = GSController.GetSetting("always_cat1");
+    local always_limiter = GSController.GetSetting("always_limiter");
+
+    local FindInArray = function(arr, val) {
+        for (local i = 0; i < arr.len(); i++)
+            if (arr[i] == val) return i;
+        return null;
+    };
+
+    local FindCargoByLabel = function(label) {
+        if (!::CargoIDList) return null;
+        foreach (idx, l in ::CargoIDList) {
+            if (l == label) return idx;
+        }
+        return null;
+    };
+
+    local GetCargoIdsForMode = function(mode):(FindCargoByLabel) {
+        if (mode == 0) return [];
+        local pax = FindCargoByLabel("PASS");
+        local mail = FindCargoByLabel("MAIL");
+        if (mode == 1 || mode == 4) {
+            if (pax == null) return null;
+            return [pax];
+        }
+        if (mode == 2 || mode == 5) {
+            if (mail == null) return null;
+            return [mail];
+        }
+        if (mode == 3 || mode == 6) {
+            if (pax == null || mail == null) return null;
+            return [pax, mail];
+        }
+        return [];
+    };
+
+    // Validate: if setting enabled but required cargos missing, fail
+    local cat1_ids = GetCargoIdsForMode(always_cat1);
+    if (cat1_ids == null)
+        return InitError.PAX_MAIL_REQUIRED;
+    local limiter_ids = GetCargoIdsForMode(always_limiter);
+    if (limiter_ids == null)
+        return InitError.PAX_MAIL_REQUIRED;
+
+    // Apply to Cat 1
+    if (always_cat1 >= 1) {
+        if (always_cat1 <= 3) {
+            foreach (cargo_id in cat1_ids) {
+                for (local c = 1; c < ::CargoCat.len(); c++) {
+                    local idx = FindInArray(::CargoCat[c], cargo_id);
+                    if (idx != null) ::CargoCat[c].remove(idx);
+                }
+                if (FindInArray(::CargoCat[0], cargo_id) == null)
+                    ::CargoCat[0].append(cargo_id);
+            }
+        } else {
+            foreach (cargo_id in cat1_ids) {
+                for (local c = 1; c < ::CargoCat.len(); c++) {
+                    local idx = FindInArray(::CargoCat[c], cargo_id);
+                    if (idx != null) ::CargoCat[c].remove(idx);
+                }
+            }
+            ::CargoCat[0] = clone cat1_ids;
+        }
+    }
+
+    // Apply to Limiter
+    if (always_limiter >= 1) {
+        if (always_limiter <= 3) {
+            foreach (cargo_id in limiter_ids) {
+                if (FindInArray(::CargoLimiter, cargo_id) == null)
+                    ::CargoLimiter.append(cargo_id);
+            }
+        } else {
+            ::CargoLimiter = clone limiter_ids;
+        }
+    }
+
+    return InitError.NONE;
 }
 
 /* This function compares the ingame initial cargo list to the
  * industry sets and cargoscheme supported by the script.
  */
-function DiscoverEconomyType() {
+function DiscoverEconomyType(force_economy_enum = null) {
+    if (force_economy_enum != null && force_economy_enum > 0) {
+        local economy_cargo_list = GetEconomyCargoList(force_economy_enum, ::CargoIDList);
+        return CompareCargoLists(economy_cargo_list, ::CargoIDList) ? force_economy_enum : Economies.NONE;
+    }
     local economy = Economies.NONE;
     for (local i = 1; i < Economies.END; ++i) {
         local economy_cargo_list = GetEconomyCargoList(i, ::CargoIDList);
-        if (CompareCargoLists(economy_cargo_list, ::CargoIDList)) {
+        if (CompareCargoLists(economy_cargo_list, ::CargoIDList))
             return i;
-        }
     }
-
     return economy;
 }
 
@@ -1170,41 +1287,65 @@ function SortCategoriesMinPopDemand()
     }
 }
 
-/* Initialization of cargo data. */
-function InitCargoLists()
+function InitCurrentCargoList()
 {
     ::CargoIDList <- [];
     for(local i = 0; i < 64; ++i) {
-        if (GSCargo.GetCargoLabel(i) == "LVPT") // CZTR ZBARVENI
+		local label = GSCargo.GetCargoLabel(i);
+        if (label == "LVPT") // CZTR ZBARVENI
             ::CargoIDList.append(null);
-        else if (GSCargo.GetCargoLabel(i) == null) {
-            local j = i + 1;
-            local list_end = true;
-            while (j < 64) {
+        else if (label == null) {
+            local has_cargo_after = false;
+            for (local j = i + 1; j < 64; ++j) {
                 if (GSCargo.GetCargoLabel(j) != null) {
-                    list_end = false;
+                    has_cargo_after = true;
                     break;
                 }
-                j++;
             }
 
-            if (list_end)
+            if (!has_cargo_after)
                 break;
-            else
-                ::CargoIDList.append(GSCargo.GetCargoLabel(i));
-        }
-        else
             ::CargoIDList.append(GSCargo.GetCargoLabel(i));
+        }
+		else
+			::CargoIDList.append(label);
     }
+}
+
+/* Initialization of cargo data. */
+function InitCargoLists()
+{
+    InitCurrentCargoList(); // Get current cargo list from the game
 
     DebugCargoLabels();         // Debug info: print cargo labels
 
-    // Get economy type based on cargo list
-    // Define cargo data accordingly to industry set
-    local economy = DiscoverEconomyType();
-    if (!DefineCargosBySettings(economy))
-        return false;
-    Log.Info("Economy: " + (economy == Economies.NONE ? "generated" : ("predefined " + economy)), Log.LVL_INFO);
+    local forced = GetForcedEconomyEnum();
+    ::ForceGeneratedEconomy <- (forced == FORCE_GENERATED);
+    local economy = (forced == FORCE_GENERATED) ? Economies.NONE : DiscoverEconomyType(forced);
+    if (forced != null && forced != FORCE_GENERATED && economy == Economies.NONE) {
+        GSLog.Error("Economy mismatch: Selected economy does not match cargo list. See story book. Ensure the correct industry NewGRF is loaded.");
+        Log.Warning("Selected economy " + forced + " does not match. Expected vs actual cargo lists differ.");
+        local expected = GetEconomyCargoList(forced, ::CargoIDList);
+        Log.Info("Expected: " + FormatCargoListForLog(expected) + " | Actual: " + FormatCargoListForLog(::CargoIDList), Log.LVL_DEBUG);
+        return InitError.ECONOMY_MISMATCH;
+    }
+    if (forced == FORCE_GENERATED)
+        Log.Info("Economy: Generated — using procedural cargo categories.", Log.LVL_INFO);
+    else if (economy == Economies.NONE) {
+        GSLog.Warning("Economy: Using generated categories — no predefined economy (FIRS, ECS, Base Set, etc.) matched your cargo list. For best results, load a supported industry NewGRF or use Economy in GS settings to require a specific economy.");
+        Log.Info("Economy: Auto-detected. No predefined economy matched; using generated fallback. Cargo categories may be suboptimal. Load a supported industry set (e.g. FIRS 5, ECS, Base Set) or set Economy in GS settings.", Log.LVL_INFO);
+    }
+    else if (forced != null)
+        Log.Info("Economy: Selected '" + economy + "' — cargo list matches.", Log.LVL_INFO);
+    else
+        Log.Info("Economy: predefined " + economy, Log.LVL_INFO);
+
+    local define_result = DefineCargosBySettings(economy);
+    if (define_result != InitError.NONE) {
+        if (define_result == InitError.CARGO_LIST)
+            Log.Warning("Cargo list initialization failed. The industry set may be unsupported or incompatible.", Log.LVL_INFO);
+        return define_result;
+    }
 
     // Initializing some useful and often used variables
     ::CargoCatNum <- ::CargoCat.len();
@@ -1222,7 +1363,7 @@ function InitCargoLists()
     if (changed_min_pop_demand)
         SortCategoriesMinPopDemand();
 
-    return true;
+    return InitError.NONE;
 }
 
 /* Randomize fixed number of cargos per category and return cargo table. */
